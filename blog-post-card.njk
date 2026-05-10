@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    {% render_snippet "meta-tags.njk" %}
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
+      crossorigin="anonymous"
+    />
+    <link href="{{ 'pro.css' | assetUrl }}" rel="stylesheet"/>
+    <link href="{{ 'custom.css' | assetUrl }}" rel="stylesheet"/>
+
+    <style id="theme-styles">
+      :root {
+        --cl-accent: {{ global.properties.theme_color }};
+        --cl-accent-rgb: {{ global.properties.theme_color | hex_to_rgb }};
+        --cl-background-primary: {{ global.properties.primary_background_color }};
+        --cl-background-primary-rgb: {{ global.properties.primary_background_color | hex_to_rgb }};
+        --cl-background-secondary: {{ global.properties.secondary_background_color }};
+        --cl-background-secondary-rgb: {{ global.properties.secondary_background_color | hex_to_rgb }};
+        --cl-border: {{ global.properties.primary_border_color }};
+        --cl-border-rgb: {{ global.properties.primary_border_color | hex_to_rgb }};
+        --bs-font-sans-serif: '{{ (global.properties.font if global.properties.font else 'Poppins') }}', sans-serif;
+        --cl-snow: {{ (global.properties.snow_color if global.properties.snow_color else '#ffffff') | hex_to_rgb }};
+      }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family={{ (global.properties.font if global.properties.font else 'Poppins') | replace(" ", "+") }}:wght@300;400;500;600;700&display=swap" rel="stylesheet" id="theme-font">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/styles/choices.min.css" rel="stylesheet" integrity="sha256-gS3HxgWFFFqEo0wQoALebu5XlWdYr3gqd4/Tk5wt8Ig=" crossorigin="anonymous" />
+  </head>
+  <body>
+    {% if shop.background_image_url %}
+      <div class="bg-image" style="background-image: url({{ shop.background_image_url }});"></div>
+    {% endif %}
+    
+    <div class="flex-wrapper" id="app" x-data="app">
+      <div>
+        {% if templateName != 'maintenance' %}
+          <header class="sticky-top">
+            {% render_component "announcement" %}
+            {% render_component "navbar" %}
+          </header>
+        {% endif %}
+
+        {{ templateContent | safe }}
+      </div>
+
+      {% if templateName != 'maintenance' %}
+        {% render_component "footer" %}
+        {% render_snippet "customer-login-modal.njk" %}
+      {% endif %}
+    </div>
+
+    <script>
+      window.shopId = {{ shop.id | json }};
+      window.apiBaseUrl = {{ '' | apiInternalUrl | json }};
+      window.currencyRatesUsd = {{ currency_rates_usd | json }};
+      window.defaultCurrency = {{ currency | json }};
+      window.shopCustomer = {{ shop_customer | json }};
+    </script>
+
+    {% if isBuilder %}
+      {% render_snippet "script-builder.njk" %}
+    {% endif %}
+
+    {% if altcha or altcha_shop_customer %}
+      <script type="module">
+        import altcha from 'https://cdn.jsdelivr.net/npm/altcha@1.2.0/+esm'
+      </script>
+    {% elif shop.recaptcha_key %}
+      <script src="https://www.google.com/recaptcha/api.js?render={{ shop.recaptcha_key }}"></script>
+    {% endif %}
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"
+      integrity="sha256-WCzAhd2P6gRJF9Hv3oOOd+hFJi/QJbv+Azn4CGB8gfY="
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/choices.js@10.2.0/public/assets/scripts/choices.min.js"
+      integrity="sha256-P+JgcxEeZtxwYS1+TAAuusKFM646SB8Oodk0TYu9zuo="
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="{{ 'script.js' | assetUrl }}"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"
+      integrity="sha256-aJ9ROXjRHWn00zeU9ylsmlhqLlXeebtEfN28P0dPnwc="
+      crossorigin="anonymous"
+    ></script>
+    <script 
+      src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    {% if global.properties.snow %}
+      <div id="snow"></div>
+      <script>snow({ count: 200 });</script>
+    {% endif %}
+
+    {% render_snippet "script-integrations.njk" %}
+  </body>
+</html>
+
+<!-- Support Button / Expanding Card -->
+<div id="supportButton" class="support-button" onclick="toggleSupportPopup()">
+  <i class="fa-solid fa-headphones-simple support-icon"></i>
+</div>
+
+<!-- Support Popup Content -->
+<div id="supportPopup" class="support-popup">
+  <button class="close-popup" onclick="toggleSupportPopup(event)">&times;</button>
+  <h2><i class="fa-solid fa-headphones-simple"></i> Need support?</h2>
+  <p>For support with any product please create a ticket in our Discord server!</p>
+  <a href="https://discord.gg/zkrbPW3QKZ" target="_blank" class="btn btn-primary">Get support!</a>
+</div>
+
+<style>
+/* ---------- Support Button ---------- */
+.support-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1100;
+  background: linear-gradient(90deg, var(--purple-500), var(--purple-400));
+  color: #fff;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: visible;
+}
+
+/* ---------- Pulse Circle ---------- */
+.support-button::before {
+  content: "";
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  background: rgba(156, 39, 176, 0.5);
+  border-radius: 50%;
+  animation: pulse 1.5s infinite ease-out;
+  z-index: 0;
+}
+
+.support-icon {
+  z-index: 1;
+  position: relative;
+}
+
+/* Pulse keyframes */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- Popup Expansion ---------- */
+.support-popup {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 280px;
+  max-width: 90%;
+  background: rgba(0, 0, 0, 1);
+  color: #fff;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  padding: 20px;
+  transform: scale(0);
+  transform-origin: bottom right;
+  transition: transform 0.3s ease, border-radius 0.3s ease;
+  z-index: 1150;
+}
+
+/* Show popup with circle expanding into card */
+.support-popup.show {
+  transform: scale(1);
+  border-radius: 12px;
+}
+
+/* ---------- Close Button ---------- */
+.close-popup {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: #fff;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  cursor: pointer;
+}
+
+/* ---------- Popup Heading ---------- */
+.support-popup h2 {
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+</style>
+
+<script>
+function toggleSupportPopup(event) {
+  if (event) event.stopPropagation();
+  document.getElementById('supportPopup').classList.toggle('show');
+}
+</script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="https://unpkg.com/feather-icons"></script>
+
+<style>
+  #tm-welcomeModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 10, 15, 0.55);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tm-modal-container {
+    background: rgba(15, 15, 28, 0.88);
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(153, 102, 255, 0.2);
+    width: 95%;
+    max-width: 600px;
+    padding: 40px 32px;
+    text-align: center;
+    color: #eaeaff;
+    border: 1px solid #1a1a2e;
+    user-select: none;
+    position: relative;
+  }
+
+  .tm-close-button {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #aaa;
+    transition: all 0.3s ease;
+    font-size: 1.5rem;
+  }
+
+  .tm-close-button:hover {
+    color: #ff6a6a;
+    transform: rotate(90deg) scale(1.2);
+  }
+
+  .tm-modal-header {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .tm-modal-header img {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    border: 2px solid #6a0aff;
+    cursor: pointer;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+
+  .tm-modal-header img:hover {
+    box-shadow: 0 0 15px #a074ff;
+    transform: scale(1.1);
+  }
+
+  .tm-modal-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: linear-gradient(to right, #aa77ff, #6c3dff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 10px;
+    position: relative;
+    margin-top: 20px;
+    margin-bottom: 25px;
+  }
+
+  .tm-modal-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 30%;
+    width: 40%;
+    height: 2px;
+    background: #8a4dff;
+    transition: 0.4s ease;
+    transform: scaleX(0);
+    transform-origin: center;
+  }
+
+  .tm-modal-title:hover::after {
+    transform: scaleX(1);
+  }
+
+  .tm-modal-body {
+    font-size: 1rem;
+    color: #cfcfff;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px 30px;
+    border-radius: 10px;
+    border: 1px solid #2d2d4d;
+    box-shadow: inset 0 0 12px rgba(120, 60, 255, 0.1);
+    margin-bottom: 30px;
+    min-height: 130px;
+    white-space: pre-wrap;
+    text-align: left;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 520px;
+    font-weight: 500;
+    height: auto;
+    overflow-wrap: break-word;
+  }
+
+  .tm-discord-box {
+    background: #131324;
+    border: 1px solid #4f3fff;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: #e0cfff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 10px rgba(128, 100, 255, 0.2);
+    user-select: text;
+  }
+
+  .tm-discord-box button {
+    background: #6a0aff;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-family: inherit;
+  }
+
+  .tm-discord-box button:hover {
+    background: #804dff;
+  }
+
+  .tm-modal-footer {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .tm-modal-footer button {
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background: linear-gradient(145deg, #6d28ff, #4b0aff);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 0 8px rgba(130, 90, 255, 0.3);
+  }
+
+  .tm-modal-footer button:hover {
+    background: #0a0a0f;
+    color: #b58eff;
+    border-color: #a67eff;
+    transform: scale(1.05);
+    box-shadow: 0 0 16px rgba(170, 120, 255, 0.4);
+  }
+
+  #tm-copyToast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #6a0aff;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 30px;
+    box-shadow: 0 0 15px #a074ffaa;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    font-weight: 600;
+    font-family: monospace;
+    transition: opacity 0.4s ease;
+    z-index: 11000;
+  }
+
+  #tm-copyToast.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>
+
+<div id="tm-welcomeModal" style="display:none;">
+  <div class="tm-modal-container">
+    <button class="tm-close-button" onclick="tmFermerManuellement()">
+      <i data-feather="x"></i>
+    </button>
+    <div class="tm-modal-header">
+      <img src="https://i.imgur.com/sIKmhFR.png" alt="Logo MKL DESIGNS" title="MKL DESIGNS">
+    </div>
+    <h1 class="tm-modal-title" id="tm-modalTitle">Bienvenido a MKL DESIGNS</h1>
+    <div class="tm-modal-body" id="tm-typingText"></div>
+    <div class="tm-discord-box">
+      <span>https://discord.gg/zkrbPW3QKZ</span>
+      <button onclick="tmCopyDiscord()">COPY</button>
+    </div>
+    <div class="tm-modal-footer">
+      <button onclick="tmHandleUnderstand()" id="tm-btnUnderstand">
+        <i data-feather="check-circle"></i>
+        Je comprends
+      </button>
+      <button onclick="tmHandleDontUnderstand()" id="tm-btnDontUnderstand">
+        <i data-feather="help-circle"></i>
+        Je ne comprends pas
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="tm-copyToast">Link Copiado !</div>
+
+<script>
+  feather.replace();
+
+  const tm_API_KEY = "060ed85dde6e41a6960c2072e3b98e70";
+  const tm_discordLink = "https://discord.gg/zkrbPW3QKZ";
+  const tm_HOUR_MS = 60 * 60 * 1000;
+  const tm_STORAGE_KEY = "MKLDESIGNSWelcomeShownAt";
+
+  const tm_texts = {
+    fr: {
+      title: "Bienvenido a MKL DESIGNS",
+      fullText: `Bienvenido a MKL DESIGNS — El mejor servicio de que vas a poder encontrar soporte 24/7.
+
+Desde 2024, le ofrecemos servicios fiables, profesionales y discretos.
+
+Únete a nuestro Discord para recibir noticias, asistencia y acceso exclusivo..`,
+      understand: `Gracias por unirse a MKL DESIGNS!\nEstamos encantados de darle la bienvenida.\nDisfrute de nuestros servicios.`,
+      dontUnderstand: `¿ Una pregunta ?\nNo dude en visitarnos en nuestro Discord. :\n${tm_discordLink}\nEl equipo está aquí para ayudarte!`,
+      copyToast: "Link Copiado !",
+      understandBtn: "Entiendo.",
+      dontUnderstandBtn: "No lo entiendo."
+    },
+    en: {
+      title: "Welcome to MKL DESIGNS",
+      fullText: `Welcome to MKL DESIGNS — your #1 destination for quality alt accounts and advanced digital solutions.
+
+Since 2024, we've been offering reliable, professional, and discreet services.
+
+Join our Discord for news, support, and exclusive access.`,
+      understand: `Thanks for joining MKL DESIGNS!\nWe're happy to have you.\nEnjoy our services!`,
+      dontUnderstand: `Have a question?\nFeel free to visit our Discord :\n${tm_discordLink}\nOur team is here to help!`,
+      copyToast: "Link copied!",
+      understandBtn: "I understand",
+      dontUnderstandBtn: "I don't understand"
+    }
+  };
+
+  let tm_lang = "fr";
+
+  async function tmDetectLanguage() {
+    try {
+      const res = await fetch(`https://api.ipgeolocation.io/ipgeo?apiKey=${tm_API_KEY}&fields=languages`);
+      const data = await res.json();
+      tm_lang = (data.languages || navigator.language || "fr").split(",")[0].toLowerCase().split("-")[0];
+      if (!tm_texts[tm_lang]) tm_lang = "fr";
+    } catch {
+      tm_lang = "fr";
+    }
+  }
+
+  const tm_welcomeModal = document.getElementById("tm-welcomeModal");
+  const tm_typingContainer = document.getElementById("tm-typingText");
+  const tm_modalTitle = document.getElementById("tm-modalTitle");
+
+  let tm_typingTimeout, tm_autoCloseTimeout, tm_index = 0;
+
+  function tmTypeText(text, speed = 15, callback = null) {
+    clearTimeout(tm_typingTimeout);
+    clearTimeout(tm_autoCloseTimeout);
+    tm_typingContainer.textContent = "";
+    tm_index = 0;
+
+    function typeChar() {
+      if (tm_index < text.length) {
+        tm_typingContainer.textContent += text.charAt(tm_index);
+        tm_index++;
+        tm_typingTimeout = setTimeout(typeChar, speed);
+      } else if (callback) {
+        tm_autoCloseTimeout = setTimeout(callback, 1000);
+      }
+    }
+
+    typeChar();
+  }
+
+  function tmCopyDiscord() {
+    navigator.clipboard.writeText(tm_discordLink).then(() => {
+      tmShowToast(tm_texts[tm_lang].copyToast);
+    }).catch(() => {
+      alert(tm_texts[tm_lang].copyToast);
+    });
+  }
+
+  function tmShowToast(message) {
+    const toast = document.getElementById("tm-copyToast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3000);
+  }
+
+  function tmSetLanguageTexts() {
+    tm_modalTitle.textContent = tm_texts[tm_lang].title;
+    document.getElementById("tm-btnUnderstand").innerHTML = `<i data-feather="check-circle"></i> ${tm_texts[tm_lang].understandBtn}`;
+    document.getElementById("tm-btnDontUnderstand").innerHTML = `<i data-feather="help-circle"></i> ${tm_texts[tm_lang].dontUnderstandBtn}`;
+    feather.replace();
+  }
+
+  function tmShowModal() {
+    tm_welcomeModal.style.display = "flex";
+    tmSetLanguageTexts();
+    tmTypeText(tm_texts[tm_lang].fullText);
+  }
+
+  function tmHideModal() {
+    tm_welcomeModal.style.display = "none";
+  }
+
+  function tmShouldShowModal() {
+    try {
+      const lastShown = localStorage.getItem(tm_STORAGE_KEY);
+      if (!lastShown) return true;
+      const lastTime = parseInt(lastShown, 10);
+      return (Date.now() - lastTime) > tm_HOUR_MS;
+    } catch {
+      return true;
+    }
+  }
+
+  function tmMarkModalShown() {
+    try {
+      localStorage.setItem(tm_STORAGE_KEY, Date.now().toString());
+    } catch {}
+  }
+
+  function tmHandleUnderstand() {
+    tmTypeText(tm_texts[tm_lang].understand, 15, () => {
+      setTimeout(() => {
+        tmHideModal();
+        tmMarkModalShown();
+      }, 4000);
+    });
+  }
+
+  function tmHandleDontUnderstand() {
+    tmTypeText(tm_texts[tm_lang].dontUnderstand, 15);
+  }
+
+  function tmFermerManuellement() {
+    tmHideModal();
+    tmMarkModalShown();
+  }
+
+  (async function tmInit() {
+    await tmDetectLanguage();
+    if (tmShouldShowModal()) {
+      tmShowModal();
+    }
+  })();
+</script>
